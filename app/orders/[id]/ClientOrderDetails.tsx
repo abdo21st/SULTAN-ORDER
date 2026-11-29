@@ -95,8 +95,12 @@ export default function ClientOrderDetails({ id }: { id: string }) {
     return (
         <div className="max-w-3xl mx-auto">
             <div className="mb-6 flex items-center gap-2 text-gray-500">
-                <Link href="/" className="hover:text-gray-900 transition-colors">
-                    <ArrowRight size={20} />
+                <Link
+                    href="/"
+                    aria-label="العودة إلى الصفحة الرئيسية"
+                    className="inline-flex min-h-6 min-w-6 items-center justify-center rounded hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-700 transition-colors"
+                >
+                    <ArrowRight size={20} aria-hidden="true" />
                 </Link>
                 <span>تفاصيل الطلب #{order.id}</span>
             </div>
