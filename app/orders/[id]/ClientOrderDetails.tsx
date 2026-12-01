@@ -9,12 +9,12 @@ import StatusBadge from '@/app/components/StatusBadge';
 import { ArrowLeft, ArrowRight, Calendar, Check, CheckCircle2, Factory, Truck, User, Edit } from 'lucide-react';
 import { format } from 'date-fns';
 
-const NEXT_STEPS: Record<OrderStatus, { next: OrderStatus; label: string; icon: any; color: string } | null> = {
-    'DRAFT': { next: 'REGISTERED', label: 'اعتماد الطلب (تسجيل)', icon: CheckCircle2, color: 'bg-blue-600 hover:bg-blue-700' },
-    'REGISTERED': { next: 'IN_CREATION', label: 'بدء الإنشاء (المصنع)', icon: Factory, color: 'bg-purple-600 hover:bg-purple-700' },
-    'IN_CREATION': { next: 'PREPARED', label: 'إتمام التجهيز', icon: Check, color: 'bg-yellow-600 hover:bg-yellow-700' },
-    'PREPARED': { next: 'TRANSFERRED', label: 'نقل للفرع', icon: Truck, color: 'bg-orange-600 hover:bg-orange-700' },
-    'TRANSFERRED': { next: 'DELIVERED', label: 'تسليم للزبون', icon: User, color: 'bg-green-600 hover:bg-green-700' },
+const NEXT_STEPS: Record<OrderStatus, { next: OrderStatus; permission: Permission; label: string; icon: any; color: string } | null> = {
+    'DRAFT': { next: 'REGISTERED', permission: 'MOVE_TO_REGISTERED', label: 'اعتماد الطلب (تسجيل)', icon: CheckCircle2, color: 'bg-blue-600 hover:bg-blue-700' },
+    'REGISTERED': { next: 'IN_CREATION', permission: 'MOVE_TO_IN_CREATION', label: 'بدء الإنشاء (المصنع)', icon: Factory, color: 'bg-purple-600 hover:bg-purple-700' },
+    'IN_CREATION': { next: 'PREPARED', permission: 'MOVE_TO_PREPARED', label: 'إتمام التجهيز', icon: Check, color: 'bg-yellow-600 hover:bg-yellow-700' },
+    'PREPARED': { next: 'TRANSFERRED', permission: 'MOVE_TO_TRANSFERRED', label: 'نقل للفرع', icon: Truck, color: 'bg-orange-600 hover:bg-orange-700' },
+    'TRANSFERRED': { next: 'DELIVERED', permission: 'MOVE_TO_DELIVERED', label: 'تسليم للزبون', icon: User, color: 'bg-green-600 hover:bg-green-700' },
     'DELIVERED': null
 };
 
@@ -53,22 +53,7 @@ export default function ClientOrderDetails({ id }: { id: string }) {
             return;
         }
 
-        let requiredPermission: Permission = 'VIEW_ALL_ORDERS';
-
-        switch (nextStep.next) {
-            case 'REGISTERED': requiredPermission = 'MOVE_TO_REGISTERED'; break;
-            case 'IN_CREATION': requiredPermission = 'MOVE_TO_IN_CREATION'; break;
-            case 'PREPARED': requiredPermission = 'MOVE_TO_PREPARED'; break;
-            case 'TRANSFERRED': requiredPermission = 'MOVE_TO_TRANSFERRED'; break;
-            case 'DELIVERED': requiredPermission = 'MOVE_TO_DELIVERED'; break;
-            default: requiredPermission = 'VIEW_ALL_ORDERS'; break;
-        }
-
-        if (requiredPermission) {
-            setCanPerformAction(orderService.hasPermission(requiredPermission));
-        } else {
-            setCanPerformAction(true);
-        }
+        setCanPerformAction(orderService.hasPermission(nextStep.permission));
     }, [order]);
 
     const handleStatusUpdate = (nextStatus: OrderStatus) => {
