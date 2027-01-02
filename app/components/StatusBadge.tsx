@@ -15,13 +15,17 @@ const STATUS_STYLES: Record<OrderStatus, string> = {
     'DELIVERED': 'bg-green-100 text-green-800 border-green-200',
 };
 
+const UNKNOWN_STATUS_STYLE = 'bg-gray-100 text-gray-800 border-gray-200';
+
 export default function StatusBadge({ status }: { status: OrderStatus }) {
+    const isKnownStatus = Object.prototype.hasOwnProperty.call(STATUS_STYLES, status);
+
     return (
         <span className={cn(
             "px-3 py-1 rounded-full text-sm font-medium border",
-            STATUS_STYLES[status]
+            isKnownStatus ? STATUS_STYLES[status] : UNKNOWN_STATUS_STYLE
         )}>
-            {STATUS_LABELS[status]}
+            {isKnownStatus ? STATUS_LABELS[status] : 'حالة غير معروفة'}
         </span>
     );
 }
